@@ -1,0 +1,6 @@
+# Required reviewers for high-impact infrastructure, bootstrap, and CI changes.
+# Replace @<org>/<team> placeholders with real GitHub teams or usernames.
+
+/bootstrap/  @<org>/platform-owners
+/stacks/     @<org>/platform-owners @<org>/cloud-engineers
+/.github/    @<org>/platform-owners @<org>/security-engineers

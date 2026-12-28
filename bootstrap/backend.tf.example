@@ -1,0 +1,11 @@
+# After the first local apply of bootstrap/ succeeds, copy this file to backend.tf
+# and run:
+#   terraform init -migrate-state -backend-config=../backend.hcl -backend-config="key=bootstrap.tfstate"
+#
+# Keep the backend block empty so shared settings live in ../backend.hcl.
+# Do NOT commit backend.tf until after bootstrap/ is created and state migration
+# has been verified.
+
+terraform {
+  backend "azurerm" {}
+}

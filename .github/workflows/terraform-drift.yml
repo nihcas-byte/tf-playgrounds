@@ -1,0 +1,76 @@
+name: Terraform Drift Detection
+
+on:
+  schedule:
+    # Run nightly at 02:00 UTC.
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terraform-drift
+  cancel-in-progress: false
+
+env:
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+  ARM_USE_MSI: "true"
+  ARM_USE_AZUREAD: "true"
+  ARM_CLIENT_ID: ${{ vars.TF_PLAN_CLIENT_ID }}
+  ARM_TENANT_ID: ${{ vars.ARM_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ vars.ARM_SUBSCRIPTION_ID }}
+
+jobs:
+  drift:
+    name: Drift Check (${{ matrix.stack }})
+    runs-on: [self-hosted, linux, tf-plan]
+    strategy:
+      fail-fast: false
+      matrix:
+        stack: [shared, network, compute, paas]
+    defaults:
+      run:
+        working-directory: stacks/prod/${{ matrix.stack }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Terraform init
+        run: |
+          terraform init -input=false -no-color \
+            -backend-config="${{ github.workspace }}/backend.hcl" \
+            -backend-config="key=${{ matrix.stack }}.tfstate"
+
+      - name: Check for drift (fail on any exit code other than 0)
+        run: |
+          set +e
+          terraform plan -no-color -lock-timeout=5m -detailed-exitcode -out=drift.tfplan
+          rc=$?
+          set -e
+
+          if [[ -f drift.tfplan ]]; then
+            terraform show -no-color drift.tfplan > drift.txt
+          fi
+
+          {
+            echo "## Drift Check: \`stacks/prod/${{ matrix.stack }}\`"
+            echo ""
+            if [[ "${rc}" -eq 0 ]]; then
+              echo "Result: **NO DRIFT** (exit code 0)"
+            elif [[ "${rc}" -eq 2 ]]; then
+              echo "Result: **DRIFT DETECTED** (exit code 2)"
+              echo ""
+              echo '```text'
+              head -n 400 drift.txt
+              echo '```'
+            else
+              echo "Result: **ERROR** (exit code ${rc})"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ "${rc}" -ne 0 ]]; then
+            echo "Drift check failed for ${PWD} with exit code ${rc}." >&2
+            exit "${rc}"
+          fi

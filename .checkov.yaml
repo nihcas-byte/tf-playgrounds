@@ -1,0 +1,37 @@
+# Checkov configuration for static security analysis of Terraform files.
+# CI runs Checkov in soft-fail mode inside terraform.yml while brownfield resources
+# are being imported and remediated. Tighten skip-check entries after Phase 4.
+
+directory:
+  - .
+
+framework:
+  - terraform
+
+compact: true
+quiet: true
+output: cli
+
+skip-path:
+  - .terraform
+  - tests
+  - scripts
+
+# Documented exceptions (keep minimal and justify each one).
+skip-check:
+  # Bootstrap storage account allows public network access by default until the
+  # optional private endpoint is enabled (var.enable_private_endpoint = true).
+  - CKV_AZURE_59
+  # Geo-redundant storage (GRS) is already enabled; zone-redundant replication
+  # (GZRS) is optional depending on region availability.
+  - CKV2_AZURE_1
+  # Customer-managed keys (CMK) are deferred until the customer provides a
+  # Key Vault and key-rotation policy (see docs/ASSUMPTIONS.md).
+  - CKV2_AZURE_18
+  # Storage logging/diagnostic settings target a Log Analytics workspace imported
+  # in stacks/prod/shared rather than during bootstrap.
+  - CKV_AZURE_33
+  - CKV2_AZURE_21
+  # Private endpoint for every example/brownfield storage account is tracked as
+  # a post-import hardening item (see docs/security.md).
+  - CKV2_AZURE_33

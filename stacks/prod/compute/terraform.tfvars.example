@@ -1,0 +1,47 @@
+# Copy to terraform.tfvars (gitignored) and replace every <placeholder>.
+
+subscription_id             = "<subscription-id>"
+location                    = "<azure-region>"
+compute_resource_group_name = "rg-prod-compute"
+
+linux_virtual_machines = {
+  app_01 = {
+    name = "vm-prod-app-01"
+    nic = {
+      name      = "nic-vm-prod-app-01"
+      subnet_id = "/subscriptions/<subscription-id>/resourceGroups/rg-prod-network/providers/Microsoft.Network/virtualNetworks/vnet-prod-hub/subnets/snet-app"
+    }
+    vm = {
+      size           = "Standard_D2s_v5"
+      admin_username = "azureuser"
+      admin_ssh_key = {
+        username   = "azureuser"
+        public_key = "ssh-ed25519 <ssh-public-key-body> prod-app"
+      }
+      os_disk = {
+        name                 = "osdisk-vm-prod-app-01"
+        caching              = "ReadWrite"
+        storage_account_type = "StandardSSD_LRS"
+      }
+      source_image_reference = {
+        publisher = "Canonical"
+        offer     = "ubuntu-24_04-lts"
+        sku       = "server"
+        version   = "latest"
+      }
+    }
+    data_disks = {
+      app_data = {
+        name         = "datadisk-vm-prod-app-01-01"
+        disk_size_gb = 64
+        lun          = 0
+      }
+    }
+  }
+}
+
+tags = {
+  managed_by  = "terraform"
+  layer       = "compute"
+  environment = "prod"
+}

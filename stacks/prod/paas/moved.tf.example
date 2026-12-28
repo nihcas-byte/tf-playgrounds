@@ -1,0 +1,15 @@
+# Example moved blocks for refactoring flat aztfexport resources (res-N)
+# into module.linux_web_app["<key>"] and module.storage_account["<key>"].
+# Generate automatically with: scripts/gen-moved-and-tfvars.py
+#
+# Always verify `terraform plan` reports ZERO changes before removing moved blocks.
+
+# moved {
+#   from = azurerm_linux_web_app.res-0
+#   to   = module.linux_web_app["portal"].azurerm_linux_web_app.this
+# }
+#
+# moved {
+#   from = azurerm_storage_account.res-1
+#   to   = module.storage_account["app_assets"].azurerm_storage_account.this
+# }

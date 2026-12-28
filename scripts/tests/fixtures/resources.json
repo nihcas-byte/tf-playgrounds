@@ -1,0 +1,59 @@
+[
+  {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-prod-network/providers/Microsoft.Network/virtualNetworks/vnet-prod-hub",
+    "name": "vnet-prod-hub",
+    "type": "microsoft.network/virtualnetworks",
+    "resourceGroup": "rg-prod-network",
+    "location": "eastus2"
+  },
+  {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-prod-compute/providers/Microsoft.Compute/virtualMachines/vm-prod-app-01",
+    "name": "vm-prod-app-01",
+    "type": "microsoft.compute/virtualmachines",
+    "resourceGroup": "rg-prod-compute",
+    "location": "eastus2"
+  },
+  {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-prod-compute/providers/Microsoft.Network/networkInterfaces/nic-vmss-instance-0",
+    "name": "nic-vmss-instance-0",
+    "type": "microsoft.network/networkinterfaces",
+    "resourceGroup": "rg-prod-compute",
+    "location": "eastus2",
+    "properties": {
+      "virtualMachine": {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-prod-compute/providers/Microsoft.Compute/virtualMachineScaleSets/vmss-app/virtualMachines/0"
+      }
+    }
+  },
+  {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-prod-compute/providers/Microsoft.Compute/disks/vmss-app_OsDisk_1_0123456789abcdef0123456789abcdef",
+    "name": "vmss-app_OsDisk_1_0123456789abcdef0123456789abcdef",
+    "type": "microsoft.compute/disks",
+    "resourceGroup": "rg-prod-compute",
+    "location": "eastus2",
+    "properties": {
+      "managedBy": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-prod-compute/providers/Microsoft.Compute/virtualMachineScaleSets/vmss-app"
+    }
+  },
+  {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/MC_rg-aks_aks-prod_eastus2/providers/Microsoft.Network/loadBalancers/kubernetes",
+    "name": "kubernetes",
+    "type": "microsoft.network/loadbalancers",
+    "resourceGroup": "MC_rg-aks_aks-prod_eastus2",
+    "location": "eastus2"
+  },
+  {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-prod-paas/providers/Microsoft.Web/sites/app-portal-prod",
+    "name": "app-portal-prod",
+    "type": "microsoft.web/sites",
+    "resourceGroup": "rg-prod-paas",
+    "location": "eastus2"
+  },
+  {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-prod-misc/providers/Microsoft.Custom/widgets/widget-1",
+    "name": "widget-1",
+    "type": "microsoft.custom/widgets",
+    "resourceGroup": "rg-prod-misc",
+    "location": "eastus2"
+  }
+]

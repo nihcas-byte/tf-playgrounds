@@ -1,0 +1,14 @@
+# Shared azurerm backend settings used by all stacks via:
+#   terraform init -backend-config=../../../backend.hcl -backend-config="key=<stack>.tfstate"
+#
+# Copy this file to backend.hcl (gitignored) and replace every <placeholder>.
+# Authentication uses Microsoft Entra ID only (no storage account keys, no SAS tokens).
+# On self-hosted CI runners, also set ARM_USE_MSI=true and ARM_CLIENT_ID=<client-id>.
+# For interactive bootstrap/migration, use Azure CLI (`ARM_USE_CLI=true`).
+
+resource_group_name  = "rg-platform-tfstate"
+storage_account_name = "<state_storage_account_name>"
+container_name       = "tfstate"
+use_azuread_auth     = true
+subscription_id      = "<subscription-id>"
+tenant_id            = "<tenant-id>"

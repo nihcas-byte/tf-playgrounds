@@ -1,0 +1,15 @@
+# Example moved blocks for refactoring flat aztfexport resources (res-N)
+# into module.nsg["<key>"] instances.
+# Generate automatically with: scripts/gen-moved-and-tfvars.py
+#
+# Always verify `terraform plan` reports ZERO changes before removing moved blocks.
+
+# moved {
+#   from = azurerm_network_security_group.res-0
+#   to   = module.nsg["web"].azurerm_network_security_group.this
+# }
+#
+# moved {
+#   from = azurerm_network_security_rule.res-1
+#   to   = module.nsg["web"].azurerm_network_security_rule.rules["allow_https"]
+# }

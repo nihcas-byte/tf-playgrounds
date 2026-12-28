@@ -1,0 +1,42 @@
+# Copy this file to terraform.tfvars (gitignored) and replace every placeholder.
+# Provide runner registration tokens via TF_VAR_* environment variables or a
+# temporary local tfvars file that you delete immediately after apply.
+
+subscription_id            = "<subscription-id>"
+location                   = "<azure-region>"
+resource_group_name        = "rg-platform-tfstate"
+state_storage_account_name = "<state_storage_account_name>"
+state_container_name       = "tfstate"
+
+# Optional Private Endpoint (off by default)
+enable_private_endpoint               = false
+private_endpoint_subnet_id            = null
+private_dns_zone_id                   = null
+storage_public_network_access_enabled = true
+
+# Self-hosted GitHub Actions runners
+runner_subnet_id      = "/subscriptions/<subscription-id>/resourceGroups/<network-rg>/providers/Microsoft.Network/virtualNetworks/<vnet-name>/subnets/<runner-subnet-name>"
+runner_vm_size        = "Standard_D2s_v5"
+runner_admin_username = "azureuser"
+runner_ssh_public_key = "ssh-ed25519 <ssh-public-key-body> <comment>"
+
+github_repository_url = "https://github.com/<org>/<repo>"
+
+# Pass these via environment variables instead of saving to disk:
+#   export TF_VAR_tf_plan_runner_registration_token="<token>"
+#   export TF_VAR_tf_apply_runner_registration_token="<token>"
+tf_plan_runner_registration_token  = "<tf-plan-runner-registration-token>"
+tf_apply_runner_registration_token = "<tf-apply-runner-registration-token>"
+
+# Pinned tool versions installed via cloud-init (update deliberately)
+terraform_version     = "1.9.8"
+tflint_version        = "0.53.0"
+checkov_version       = "3.2.257"
+aztfexport_version    = "0.15.0"
+github_runner_version = "2.320.0"
+
+tags = {
+  managed_by  = "terraform"
+  layer       = "bootstrap"
+  environment = "platform"
+}

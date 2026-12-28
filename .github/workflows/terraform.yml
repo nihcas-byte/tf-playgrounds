@@ -1,0 +1,146 @@
+name: Terraform Plan & Apply
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terraform-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+  ARM_USE_MSI: "true"
+  ARM_USE_AZUREAD: "true"
+  ARM_TENANT_ID: ${{ vars.ARM_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ vars.ARM_SUBSCRIPTION_ID }}
+
+jobs:
+  plan:
+    name: Plan (${{ matrix.stack }})
+    runs-on: [self-hosted, linux, tf-plan]
+    strategy:
+      fail-fast: false
+      matrix:
+        stack: [shared, network, compute, paas]
+    env:
+      ARM_CLIENT_ID: ${{ vars.TF_PLAN_CLIENT_ID }}
+    defaults:
+      run:
+        working-directory: stacks/prod/${{ matrix.stack }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check backend.hcl is present on runner
+        run: |
+          if [[ ! -f "${{ github.workspace }}/backend.hcl" ]]; then
+            echo "Error: backend.hcl not found at repo root. Stage it on the runner or copy from backend.hcl.example." >&2
+            exit 1
+          fi
+
+      - name: Terraform format check
+        working-directory: .
+        run: terraform fmt -check -recursive -diff .
+
+      - name: Terraform init
+        run: |
+          terraform init -input=false -no-color \
+            -backend-config="${{ github.workspace }}/backend.hcl" \
+            -backend-config="key=${{ matrix.stack }}.tfstate"
+
+      - name: Terraform validate
+        run: terraform validate -no-color
+
+      - name: TFLint
+        run: |
+          tflint --init --config="${{ github.workspace }}/.tflint.hcl"
+          tflint --config="${{ github.workspace }}/.tflint.hcl" --format compact
+
+      - name: Checkov (soft-fail during brownfield import)
+        run: |
+          checkov --config-file "${{ github.workspace }}/.checkov.yaml" \
+            --directory . \
+            --soft-fail
+
+      - name: Terraform plan
+        id: plan
+        run: |
+          set +e
+          terraform plan -no-color -lock-timeout=5m -detailed-exitcode -out=tfplan
+          rc=$?
+          set -e
+
+          echo "exitcode=${rc}" >> "$GITHUB_OUTPUT"
+
+          terraform show -no-color tfplan > tfplan.txt
+
+          {
+            echo "## Terraform Plan: \`stacks/prod/${{ matrix.stack }}\`"
+            echo ""
+            echo "Exit code: \`${rc}\` (0 = no changes, 1 = error, 2 = changes)"
+            echo ""
+            echo '```text'
+            head -n 400 tfplan.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ "${rc}" -eq 1 ]]; then
+            echo "Terraform plan failed." >&2
+            exit 1
+          fi
+
+          if [[ "${{ vars.TF_ENFORCE_NO_CHANGES }}" == "true" && "${rc}" -eq 2 ]]; then
+            echo "TF_ENFORCE_NO_CHANGES is true and plan detected changes. Failing gate." >&2
+            exit 2
+          fi
+
+      - name: Upload saved plan artifact (push to main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tfplan-${{ matrix.stack }}-${{ github.sha }}
+          path: stacks/prod/${{ matrix.stack }}/tfplan
+          retention-days: 1
+          if-no-files-found: error
+
+  apply:
+    name: Apply (${{ matrix.stack }})
+    needs: plan
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, linux, tf-apply]
+    environment: prod
+    strategy:
+      fail-fast: true
+      max-parallel: 1
+      matrix:
+        stack: [shared, network, compute, paas]
+    env:
+      ARM_CLIENT_ID: ${{ vars.TF_APPLY_CLIENT_ID }}
+    defaults:
+      run:
+        working-directory: stacks/prod/${{ matrix.stack }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download saved plan artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: tfplan-${{ matrix.stack }}-${{ github.sha }}
+          path: stacks/prod/${{ matrix.stack }}
+
+      - name: Terraform init
+        run: |
+          terraform init -input=false -no-color \
+            -backend-config="${{ github.workspace }}/backend.hcl" \
+            -backend-config="key=${{ matrix.stack }}.tfstate"
+
+      - name: Terraform apply saved plan
+        run: terraform apply -input=false -no-color -lock-timeout=5m tfplan

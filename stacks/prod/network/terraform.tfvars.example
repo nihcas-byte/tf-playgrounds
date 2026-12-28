@@ -1,0 +1,70 @@
+# Copy to terraform.tfvars (gitignored) and replace every <placeholder>.
+
+subscription_id             = "<subscription-id>"
+location                    = "<azure-region>"
+network_resource_group_name = "rg-prod-network"
+hub_vnet_name               = "vnet-prod-hub"
+hub_vnet_address_space      = ["10.0.0.0/16"]
+
+firewall_name           = "afw-prod-hub"
+firewall_sku_tier       = "Standard"
+firewall_public_ip_name = "pip-afw-prod-hub"
+firewall_subnet_key     = "firewall"
+
+hub_subnets = {
+  firewall = {
+    name             = "AzureFirewallSubnet"
+    address_prefixes = ["10.0.1.0/26"]
+  }
+  runners = {
+    name             = "snet-gh-runners"
+    address_prefixes = ["10.0.2.0/27"]
+    nsg_key          = "runners"
+  }
+  app = {
+    name             = "snet-app"
+    address_prefixes = ["10.0.10.0/24"]
+    nsg_key          = "web"
+  }
+}
+
+nsgs = {
+  web = {
+    name = "nsg-prod-web"
+    rules = {
+      allow_https = {
+        name                       = "allow-https-inbound"
+        priority                   = 100
+        direction                  = "Inbound"
+        access                     = "Allow"
+        protocol                   = "Tcp"
+        source_port_range          = "*"
+        destination_port_range     = "443"
+        source_address_prefix      = "VirtualNetwork"
+        destination_address_prefix = "*"
+      }
+    }
+  }
+  runners = {
+    name = "nsg-prod-runners"
+    rules = {
+      deny_all_inbound = {
+        name                       = "deny-all-inbound"
+        priority                   = 4000
+        direction                  = "Inbound"
+        access                     = "Deny"
+        protocol                   = "*"
+        source_port_range          = "*"
+        destination_port_range     = "*"
+        source_address_prefix      = "*"
+        destination_address_prefix = "*"
+      }
+    }
+  }
+}
+
+tags = {
+  managed_by  = "terraform"
+  layer       = "network"
+  environment = "prod"
+}

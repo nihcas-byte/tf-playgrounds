@@ -1,0 +1,86 @@
+#cloud-config
+package_update: true
+package_upgrade: true
+
+packages:
+  - apt-transport-https
+  - ca-certificates
+  - curl
+  - gnupg
+  - jq
+  - lsb-release
+  - python3
+  - python3-pip
+  - python3-venv
+  - unzip
+
+write_files:
+  - path: /usr/local/sbin/install-runner-tools.sh
+    permissions: "0755"
+    owner: root:root
+    content: |
+      #!/usr/bin/env bash
+      set -euo pipefail
+
+      TERRAFORM_VERSION="${terraform_version}"
+      TFLINT_VERSION="${tflint_version}"
+      CHECKOV_VERSION="${checkov_version}"
+      AZTFEXPORT_VERSION="${aztfexport_version}"
+      RUNNER_VERSION="${github_runner_version}"
+      RUNNER_NAME="${runner_name}"
+      RUNNER_LABEL="${runner_label}"
+      GITHUB_REPO_URL="${github_repo_url}"
+      RUNNER_TOKEN="${runner_registration_token}"
+
+      # 1. Install Azure CLI (official Microsoft repository)
+      curl -sL https://aka.ms/InstallAzureCLIDeb | bash
+
+      # 2. Install Terraform (pinned)
+      curl -fsSL "https://releases.hashicorp.com/terraform/$${TERRAFORM_VERSION}/terraform_$${TERRAFORM_VERSION}_linux_amd64.zip" -o /tmp/terraform.zip
+      unzip -o /tmp/terraform.zip -d /usr/local/bin
+      rm -f /tmp/terraform.zip
+      terraform version
+
+      # 3. Install tflint (pinned)
+      curl -fsSL "https://github.com/terraform-linters/tflint/releases/download/v$${TFLINT_VERSION}/tflint_linux_amd64.zip" -o /tmp/tflint.zip
+      unzip -o /tmp/tflint.zip -d /usr/local/bin
+      rm -f /tmp/tflint.zip
+      tflint --version
+
+      # 4. Install checkov (pinned) inside a dedicated virtualenv
+      python3 -m venv /opt/checkov
+      /opt/checkov/bin/pip install --no-cache-dir "checkov==$${CHECKOV_VERSION}"
+      ln -sf /opt/checkov/bin/checkov /usr/local/bin/checkov
+      checkov --version
+
+      # 5. Install aztfexport (pinned)
+      curl -fsSL "https://github.com/Azure/aztfexport/releases/download/v$${AZTFEXPORT_VERSION}/aztfexport_v$${AZTFEXPORT_VERSION}_linux_amd64.zip" -o /tmp/aztfexport.zip
+      unzip -o /tmp/aztfexport.zip -d /usr/local/bin
+      rm -f /tmp/aztfexport.zip
+      aztfexport --version
+
+      # 6. Create dedicated non-root user for GitHub Actions runner
+      if ! id -u ghrunner >/dev/null 2>&1; then
+        useradd -m -s /bin/bash ghrunner
+      fi
+
+      mkdir -p /opt/actions-runner
+      chown -R ghrunner:ghrunner /opt/actions-runner
+
+      curl -fsSL "https://github.com/actions/runner/releases/download/v$${RUNNER_VERSION}/actions-runner-linux-x64-$${RUNNER_VERSION}.tar.gz" -o /tmp/actions-runner.tar.gz
+      tar xzf /tmp/actions-runner.tar.gz -C /opt/actions-runner
+      rm -f /tmp/actions-runner.tar.gz
+      chown -R ghrunner:ghrunner /opt/actions-runner
+
+      /opt/actions-runner/bin/installdependencies.sh
+
+      su - ghrunner -c "cd /opt/actions-runner && ./config.sh --unattended --replace --url '$${GITHUB_REPO_URL}' --token '$${RUNNER_TOKEN}' --name '$${RUNNER_NAME}' --labels 'self-hosted,linux,$${RUNNER_LABEL}' --work _work"
+
+      cd /opt/actions-runner
+      ./svc.sh install ghrunner
+      ./svc.sh start
+
+runcmd:
+  - /usr/local/sbin/install-runner-tools.sh
+  # Remove the script after execution so the short-lived registration token is not left on disk.
+  - rm -f /usr/local/sbin/install-runner-tools.sh

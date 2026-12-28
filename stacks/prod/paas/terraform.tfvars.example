@@ -1,0 +1,43 @@
+# Copy to terraform.tfvars (gitignored) and replace every <placeholder>.
+
+subscription_id          = "<subscription-id>"
+location                 = "<azure-region>"
+paas_resource_group_name = "rg-prod-paas"
+service_plan_name        = "asp-prod-linux-01"
+service_plan_sku_name    = "P1v3"
+
+linux_web_apps = {
+  portal = {
+    name = "<web-app-name-portal>"
+    site_config = {
+      health_check_path = "/health"
+      application_stack = {
+        node_version = "20-lts"
+      }
+    }
+    app_settings = {
+      WEBSITE_RUN_FROM_PACKAGE = "1"
+      NODE_ENV                 = "production"
+    }
+  }
+}
+
+storage_accounts = {
+  app_assets = {
+    name = "<app_assets_storage_account_name>"
+    config = {
+      account_replication_type = "GRS"
+    }
+    containers = {
+      uploads = {
+        name = "uploads"
+      }
+    }
+  }
+}
+
+tags = {
+  managed_by  = "terraform"
+  layer       = "paas"
+  environment = "prod"
+}

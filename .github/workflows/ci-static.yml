@@ -1,0 +1,123 @@
+name: CI Static Checks
+
+# No `paths` filter on this workflow so every required status check always reports.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-static-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+
+jobs:
+  terraform-static:
+    name: Terraform fmt, validate, test, tflint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+          terraform_wrapper: false
+
+      - name: Setup TFLint
+        uses: terraform-linters/setup-tflint@v4
+        with:
+          tflint_version: "v0.53.0"
+
+      - name: Terraform fmt check
+        run: terraform fmt -check -recursive -diff .
+
+      - name: Terraform init (-backend=false) and validate
+        run: |
+          for dir in bootstrap modules/nsg modules/storage-account modules/linux-virtual-machine modules/linux-web-app stacks/prod/shared stacks/prod/network stacks/prod/compute stacks/prod/paas; do
+            echo "==> Validating ${dir}"
+            terraform -chdir="${dir}" init -backend=false -input=false -no-color
+            terraform -chdir="${dir}" validate -no-color
+          done
+
+      - name: Terraform test (modules, mock_provider)
+        run: |
+          for dir in modules/nsg modules/storage-account modules/linux-virtual-machine modules/linux-web-app; do
+            echo "==> Testing ${dir}"
+            terraform -chdir="${dir}" init -backend=false -input=false -no-color
+            terraform -chdir="${dir}" test -no-color
+          done
+
+      - name: TFLint
+        run: |
+          tflint --init --config="${PWD}/.tflint.hcl"
+          for dir in bootstrap modules/nsg modules/storage-account modules/linux-virtual-machine modules/linux-web-app stacks/prod/shared stacks/prod/network stacks/prod/compute stacks/prod/paas; do
+            echo "==> Linting ${dir}"
+            tflint --chdir="${dir}" --config="${PWD}/.tflint.hcl"
+          done
+
+  checkov:
+    name: Checkov static security scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install and run Checkov
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "checkov==3.2.257"
+          checkov --config-file .checkov.yaml
+
+  scripts-and-workflows:
+    name: shellcheck, pytest, actionlint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run shellcheck
+        run: shellcheck scripts/*.sh
+
+      - name: Run pytest
+        run: |
+          python -m pip install --upgrade pip pytest
+          pytest scripts/tests
+
+      - name: Run actionlint
+        run: |
+          bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash) 1.7.4 /usr/local/bin
+          actionlint -ignore 'label "tf-(plan|apply)" is unknown' .github/workflows/*.yml
+
+  markdown-lint:
+    name: Markdown lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run markdownlint-cli2
+        run: npx --yes markdownlint-cli2 "**/*.md" "!**/node_modules/**" "!**/.terraform/**"

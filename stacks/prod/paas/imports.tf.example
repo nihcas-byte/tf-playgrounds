@@ -1,0 +1,23 @@
+# Example import blocks (Terraform 1.5+). Copy needed blocks into imports.tf
+# (gitignored during drafting), run `terraform plan`, and remove after state matches.
+# Generate drafts automatically with: scripts/gen-imports.sh
+
+import {
+  to = azurerm_resource_group.paas
+  id = "/subscriptions/<subscription-id>/resourceGroups/rg-prod-paas"
+}
+
+import {
+  to = azurerm_service_plan.shared
+  id = "/subscriptions/<subscription-id>/resourceGroups/rg-prod-paas/providers/Microsoft.Web/serverFarms/asp-prod-linux-01"
+}
+
+import {
+  to = module.linux_web_app["portal"].azurerm_linux_web_app.this
+  id = "/subscriptions/<subscription-id>/resourceGroups/rg-prod-paas/providers/Microsoft.Web/sites/<web-app-name-portal>"
+}
+
+import {
+  to = module.storage_account["app_assets"].azurerm_storage_account.this
+  id = "/subscriptions/<subscription-id>/resourceGroups/rg-prod-paas/providers/Microsoft.Storage/storageAccounts/<app_assets_storage_account_name>"
+}

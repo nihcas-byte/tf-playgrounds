@@ -1,0 +1,20 @@
+[
+  {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-prod-network",
+    "name": "rg-prod-network",
+    "type": "microsoft.resources/subscriptions/resourcegroups",
+    "location": "eastus2"
+  },
+  {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/MC_rg-aks_aks-prod_eastus2",
+    "name": "MC_rg-aks_aks-prod_eastus2",
+    "type": "microsoft.resources/subscriptions/resourcegroups",
+    "location": "eastus2"
+  },
+  {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/NetworkWatcherRG",
+    "name": "NetworkWatcherRG",
+    "type": "microsoft.resources/subscriptions/resourcegroups",
+    "location": "eastus2"
+  }
+]

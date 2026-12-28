@@ -1,0 +1,23 @@
+# Example import blocks (Terraform 1.5+). Copy needed blocks into imports.tf
+# (gitignored during drafting), run `terraform plan`, and remove after state matches.
+# Generate drafts automatically with: scripts/gen-imports.sh
+
+import {
+  to = azurerm_resource_group.shared
+  id = "/subscriptions/<subscription-id>/resourceGroups/rg-prod-shared"
+}
+
+import {
+  to = azurerm_log_analytics_workspace.central
+  id = "/subscriptions/<subscription-id>/resourceGroups/rg-prod-shared/providers/Microsoft.OperationalInsights/workspaces/law-prod-central"
+}
+
+import {
+  to = azurerm_key_vault.platform
+  id = "/subscriptions/<subscription-id>/resourceGroups/rg-prod-shared/providers/Microsoft.KeyVault/vaults/<key-vault-name>"
+}
+
+import {
+  to = module.storage_account["diagnostics"].azurerm_storage_account.this
+  id = "/subscriptions/<subscription-id>/resourceGroups/rg-prod-shared/providers/Microsoft.Storage/storageAccounts/<shared_diag_storage_account_name>"
+}

@@ -1,0 +1,68 @@
+# Local .terraform directories and lock/crash files
+**/.terraform/*
+crash.log
+crash.*.log
+
+# State files (NEVER commit state)
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+
+# Saved plan files (NEVER commit plans; they may contain sensitive attributes)
+*.tfplan
+tfplan
+tfplan.json
+tfplan.txt
+
+# Variable files (only *.tfvars.example files may be committed)
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+!*.tfvars.json.example
+
+# Backend config (only *.example may be committed)
+backend.hcl
+!backend.hcl.example
+
+# Generated import/export scratch files (review before committing any *.tf)
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+imports.tf
+aztfexportResourceMapping.json
+aztfexportSkippedResources.txt
+.aztfexport/
+
+# Sensitive keys and local environment files
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+*.crt
+secrets.*
+
+# Inventory exports may contain subscription resource metadata
+inventory/*.json
+inventory/unmapped.txt
+!inventory/README.md
+!inventory/tiering.csv
+
+# Python / pytest / tooling caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.tflint.d/
+
+# Editor / OS metadata
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/*
+!.vscode/extensions.json

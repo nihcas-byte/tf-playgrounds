@@ -1,0 +1,58 @@
+{
+  "values": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "azurerm_network_security_group.res-0",
+          "mode": "managed",
+          "type": "azurerm_network_security_group",
+          "name": "res-0",
+          "values": {
+            "name": "nsg-web-prod",
+            "location": "eastus2",
+            "resource_group_name": "rg-prod-network",
+            "tags": {
+              "tier": "web"
+            }
+          }
+        },
+        {
+          "address": "azurerm_network_security_group.res-1",
+          "mode": "managed",
+          "type": "azurerm_network_security_group",
+          "name": "res-1",
+          "values": {
+            "name": "nsg-api-prod",
+            "location": "eastus2",
+            "resource_group_name": "rg-prod-network",
+            "tags": {
+              "tier": "api"
+            }
+          }
+        },
+        {
+          "address": "azurerm_network_security_group.res-2",
+          "mode": "managed",
+          "type": "azurerm_network_security_group",
+          "name": "res-2",
+          "values": {
+            "name": "nsg-api-prod",
+            "location": "westus2",
+            "resource_group_name": "rg-prod-network-dr",
+            "tags": {}
+          }
+        },
+        {
+          "address": "azurerm_resource_group.network",
+          "mode": "managed",
+          "type": "azurerm_resource_group",
+          "name": "network",
+          "values": {
+            "name": "rg-prod-network",
+            "location": "eastus2"
+          }
+        }
+      ]
+    }
+  }
+}

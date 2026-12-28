@@ -1,0 +1,30 @@
+# Example import blocks (Terraform 1.5+). Copy needed blocks into imports.tf
+# (gitignored during drafting), run `terraform plan`, and remove after state matches.
+# Generate drafts automatically with: scripts/gen-imports.sh
+
+import {
+  to = azurerm_resource_group.compute
+  id = "/subscriptions/<subscription-id>/resourceGroups/rg-prod-compute"
+}
+
+import {
+  to = module.linux_virtual_machine["app_01"].azurerm_network_interface.this
+  id = "/subscriptions/<subscription-id>/resourceGroups/rg-prod-compute/providers/Microsoft.Network/networkInterfaces/nic-vm-prod-app-01"
+}
+
+import {
+  to = module.linux_virtual_machine["app_01"].azurerm_linux_virtual_machine.this
+  id = "/subscriptions/<subscription-id>/resourceGroups/rg-prod-compute/providers/Microsoft.Compute/virtualMachines/vm-prod-app-01"
+}
+
+import {
+  to = module.linux_virtual_machine["app_01"].azurerm_managed_disk.data["app_data"]
+  id = "/subscriptions/<subscription-id>/resourceGroups/rg-prod-compute/providers/Microsoft.Compute/disks/datadisk-vm-prod-app-01-01"
+}
+
+# Note: azurerm_virtual_machine_data_disk_attachment uses a composite ID of
+# <vm-id>/dataDisks/<disk-name>. Verify on the Terraform Registry before importing.
+# import {
+#   to = module.linux_virtual_machine["app_01"].azurerm_virtual_machine_data_disk_attachment.data["app_data"]
+#   id = "/subscriptions/<subscription-id>/resourceGroups/rg-prod-compute/providers/Microsoft.Compute/virtualMachines/vm-prod-app-01/dataDisks/datadisk-vm-prod-app-01-01"
+# }

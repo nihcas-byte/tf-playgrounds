@@ -1,0 +1,15 @@
+# Example moved blocks for refactoring flat aztfexport resources (res-N)
+# into module.linux_virtual_machine["<key>"] instances.
+# Generate automatically with: scripts/gen-moved-and-tfvars.py
+#
+# Always verify `terraform plan` reports ZERO changes before removing moved blocks.
+
+# moved {
+#   from = azurerm_network_interface.res-0
+#   to   = module.linux_virtual_machine["app_01"].azurerm_network_interface.this
+# }
+#
+# moved {
+#   from = azurerm_linux_virtual_machine.res-1
+#   to   = module.linux_virtual_machine["app_01"].azurerm_linux_virtual_machine.this
+# }
